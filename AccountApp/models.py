@@ -19,7 +19,11 @@ class User(AbstractUser):
 
 class Speciality(models.Model):
     name=models.CharField(max_length=50, unique=True)
-    
+    class Meta:
+        verbose_name="Spécialité"
+        verbose_name_plural="Specialités" 
+    def __str__(self):
+        return self.name
 # Create your models here.
 class Doctor(User):
     licence_number=models.CharField(max_length=6, 
@@ -32,21 +36,27 @@ class Doctor(User):
         Speciality,
         related_name="doctors",
     )
+    class Meta:
+        verbose_name="Médécin"
+        verbose_name_plural="Médecins"
 class Patient(User):
     phone=models.CharField(max_length=8,
                            validators=[phone_validator],
                            )
     national_id=models.CharField(max_length=8, unique=True,
                                  validators=[])
-
+    class Meta:
+        verbose_name="Patient"
+        verbose_name_plural="Patients"    
     #method1
     #birth_date=models.DateField(validators=[validate_past_date])
     
     #Method2
-    birth_date=models.DateField()
-    def clean(self):
-        if self.birth_date >= timezone.localdate():
-            raise ValidationError("Birth date must be in the past.")
+    birth_date=models.DateField(validators=[validate_past_date])
+    
+   # def clean(self):
+    #    if self.birth_date>=timezone.localdate():
+      #      raise ValidationError("Birth date must be in the past.")
 #▪	birth_date doit être antérieure à la date du jour : 
 #▪	Méthode 1 : écrire une fonction validator (par exemple validate_past_date(value), comparant avec timezone.localdate()) et l'ajouter au champ. 
 #▪	Méthode 2 : validation dans clean().
